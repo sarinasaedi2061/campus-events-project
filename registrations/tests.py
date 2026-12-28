@@ -45,13 +45,13 @@ class ConcurrentRegistrationTests(TransactionTestCase):
         results = []
 
         def register(user):
-            close_old_connections()
+            connections.close_all()
             barrier.wait()
             try:
                 result = register_student(student=user, event_id=self.event.id)
                 results.append(result.status)
             finally:
-                close_old_connections()
+                connections.close_all()
 
         threads = [threading.Thread(target=register, args=(user,)) for user in self.users]
         for thread in threads:
