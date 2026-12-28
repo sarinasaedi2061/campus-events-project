@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}ورود{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card form-card p-4">
+        <h1 class="h4 mb-4 text-center">ورود به سامانه</h1>
+        <form method="post">
+          {% csrf_token %}
+          {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+              ورود انجام نشد. نام کاربری و رمز عبور را بررسی کنید.
+              {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
+          {{ form.as_p }}
+          <button class="btn btn-primary w-100 mt-2" type="submit">ورود</button>
+        </form>
+        <p class="text-center small mt-3 mb-0">حساب ندارید؟ <a href="{% url 'signup' %}">ثبت‌نام کنید</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

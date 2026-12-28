@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}فهرست انتظار{% endblock %}
+{% block content %}
+<div class="page-header py-4"><div class="container"><h1 class="h4 mb-0">فهرست انتظار: {{ event.title }}</h1></div></div>
+<div class="container py-4">
+  <a href="{% url 'confirmed_participants' event.id %}" class="btn btn-outline-primary mb-3">شرکت‌کنندگان تأیید شده</a>
+  {% if registrations %}
+  <div class="table-responsive card dashboard-card p-3">
+    <table class="table align-middle mb-0"><thead><tr><th>ردیف</th><th>نام کاربری</th><th>ایمیل</th><th>زمان ورود به صف</th></tr></thead><tbody>
+      {% for registration in registrations %}
+      <tr><td>{{ forloop.counter }}</td><td>{{ registration.student.username }}</td><td>{{ registration.student.email|default:"-" }}</td><td>{{ registration.created_at|date:"Y/m/d - H:i" }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+  {% else %}<div class="empty-state text-center text-muted">فهرست انتظار خالی است.</div>{% endif %}
+</div>
+{% endblock %}

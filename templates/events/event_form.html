@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'create' %}ایجاد رویداد{% else %}ویرایش رویداد{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card form-card p-4 p-md-5">
+        <h1 class="h3 mb-4">{% if mode == 'create' %}ایجاد رویداد جدید{% else %}ویرایش رویداد{% endif %}</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+              <strong>رویداد ذخیره نشد.</strong> لطفاً خطاهای زیر را اصلاح کنید:
+              <ul class="mb-0 mt-2">
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <li>{{ field.label }}: {{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {{ form.as_p }}
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary px-4" type="submit">{% if mode == 'create' %}ایجاد رویداد{% else %}ذخیره تغییرات{% endif %}</button>
+            <a href="{% if mode == 'edit' %}{% url 'event_detail' event.id %}{% else %}{% url 'organizer_dashboard' %}{% endif %}" class="btn btn-outline-secondary">انصراف</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

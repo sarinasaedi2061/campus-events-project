@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="page-header py-4">
+  <div class="container">
+    <span class="category-badge">{{ event.get_category_display }}</span>
+    {% if event.status == 'cancelled' %}
+      <span class="badge text-bg-danger ms-2">رویداد لغو شده</span>
+    {% endif %}
+    <h1 class="h2 mt-3">{{ event.title }}</h1>
+  </div>
+</div>
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card form-card p-4">
+        <h2 class="h5 mb-3">درباره رویداد</h2>
+        <p class="lh-lg">{{ event.description|linebreaksbr }}</p>
+        <hr>
+        <div class="row g-3">
+          <div class="col-sm-6"><strong>زمان شروع:</strong><div>{{ event.start_time|date:"Y/m/d - H:i" }}</div></div>
+          <div class="col-sm-6"><strong>زمان پایان:</strong><div>{{ event.end_time|date:"Y/m/d - H:i" }}</div></div>
+          <div class="col-sm-6"><strong>محل برگزاری:</strong><div>{{ event.location }}</div></div>
+          <div class="col-sm-6"><strong>ظرفیت کل:</strong><div>{{ event.capacity }} نفر</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card dashboard-card p-4">
+        <h2 class="h5">وضعیت ثبت‌نام</h2>
+        <p class="mb-1"><strong>تأیید‌شده‌ها:</strong> {{ confirmed_count }}</p>
+        <p><strong>ظرفیت باقی‌مانده:</strong> {{ remaining_capacity }}</p>
+        {% if registration %}
+          {% if registration.status == 'Confirmed' %}
+            <div class="alert alert-success">ثبت‌نام شما تأیید شده است.</div>
+          {% else %}
+            <div class="alert alert-warning">شما در فهرست انتظار هستید. موقعیت: {{ waiting_position }}</div>
+          {% endif %}
+        {% endif %}
+
+        {% if user.is_authenticated and user.role == 'student' and event.status == 'active' %}
+          {% if not registration %}
+            <form method="post" action="{% url 'register_event' event.id %}">
+              {% csrf_token %}
+              <button class="btn btn-primary w-100">ثبت‌نام در رویداد</button>
+            </form>
+          {% elif registration_allowed %}
+            <form method="post" action="{% url 'cancel_registration' event.id %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger w-100">لغو ثبت‌نام</button>
+            </form>
+          {% endif %}
+        {% elif not user.is_authenticated and event.status == 'active' %}
+          <a href="{% url 'login' %}" class="btn btn-primary w-100">برای ثبت‌نام وارد شوید</a>
+        {% endif %}
+
+        {% if user.is_authenticated and user.role == 'organizer' and event.organizer_id == user.id %}
+          <hr>
+          <a href="{% url 'event_edit' event.id %}" class="btn btn-outline-primary w-100 mb-2">ویرایش رویداد</a>
+          <a href="{% url 'confirmed_participants' event.id %}" class="btn btn-outline-secondary w-100 mb-2">شرکت‌کنندگان تأیید شده</a>
+          <a href="{% url 'waiting_list' event.id %}" class="btn btn-outline-secondary w-100 mb-2">فهرست انتظار</a>
+          {% if event.status == 'active' %}
+            <form method="post" action="{% url 'event_cancel' event.id %}">
+              {% csrf_token %}
+              <button class="btn btn-danger w-100">لغو رویداد</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

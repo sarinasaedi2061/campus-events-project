@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}صفحه پیدا نشد{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="empty-state">
+    <h1 class="display-5">404</h1>
+    <p class="lead">صفحه مورد نظر پیدا نشد.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">بازگشت به خانه</a>
+  </div>
+</div>
+{% endblock %}

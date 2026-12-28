@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}دسترسی مجاز نیست{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="empty-state">
+    <h1 class="display-5">403</h1>
+    <p class="lead">شما مجاز به دسترسی به این بخش نیستید.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">بازگشت به خانه</a>
+  </div>
+</div>
+{% endblock %}
