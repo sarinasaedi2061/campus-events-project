@@ -22,7 +22,7 @@ jobs:
           --health-timeout=5s
           --health-retries=5
     env:
-      DATABASE_URL: postgres://campus:campus@127.0.0.1:5432/campus_events_test
+      DATABASE_URL: sqlite:///db.sqlite3
       DJANGO_DEBUG: "True"
       DJANGO_SECRET_KEY: ci-test-secret-key
       ALLOWED_HOSTS: localhost,127.0.0.1,testserver
