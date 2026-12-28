@@ -1,6 +1,6 @@
 import threading
 
-from django.db import close_old_connections
+from django.db import connections
 from django.test import TransactionTestCase
 from django.utils import timezone
 from datetime import timedelta
