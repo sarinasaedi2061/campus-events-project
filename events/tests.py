@@ -1,6 +1,10 @@
+
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from datetime import timedelta
 
-from django.test import TestCase
+from django.db import close_old_connections, connection
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -10,7 +14,6 @@ from services.event_service import EventValidationError, cancel_event, create_ev
 from services.registration_service import RegistrationError, register_student
 
 from .models import Event
-
 
 class BusinessRuleTests(TestCase):
     def setUp(self):
@@ -234,3 +237,82 @@ class EventCreationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'رویداد ذخیره نشد')
         self.assertContains(response, 'زمان پایان باید پس از زمان شروع باشد')
+
+class ConcurrentRegistrationTests(TransactionTestCase):
+
+    def setUp(self):
+        self.organizer = User.objects.create_user(
+            username='concurrent-organizer',
+            password='Pass!12345',
+            role=User.Role.ORGANIZER,
+        )
+
+        self.students = [
+            User.objects.create_user(
+                username=f'concurrent-student-{i}',
+                password='Pass!12345',
+                role=User.Role.STUDENT,
+            )
+            for i in range(2)
+        ]
+
+        self.event = Event.objects.create(
+            title='رویداد ثبت‌نام هم‌زمان',
+            description='تست ظرفیت هم‌زمان',
+            category=Event.Category.WORKSHOP,
+            start_time=timezone.now() + timedelta(days=2),
+            end_time=timezone.now() + timedelta(days=2, hours=2),
+            location='سالن تست',
+            capacity=1,
+            organizer=self.organizer,
+        )
+
+    def test_concurrent_registrations_do_not_exceed_capacity(self):
+        if connection.vendor != 'postgresql':
+            self.skipTest(
+                'این تست باید روی PostgreSQL اجرا شود.'
+            )
+
+        barrier = Barrier(2)
+
+        def register(student_id):
+            close_old_connections()
+            try:
+                student = User.objects.get(pk=student_id)
+                barrier.wait(timeout=20)
+
+                registration = register_student(
+                    student=student,
+                    event_id=self.event.id,
+                )
+                return registration.status
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(
+                executor.map(
+                    register,
+                    [student.id for student in self.students],
+                )
+            )
+
+        confirmed_count = Registration.objects.filter(
+            event=self.event,
+            status=Registration.Status.CONFIRMED,
+        ).count()
+
+        waiting_count = Registration.objects.filter(
+            event=self.event,
+            status=Registration.Status.WAITLISTED,
+        ).count()
+
+        self.assertEqual(confirmed_count, 1)
+        self.assertEqual(waiting_count, 1)
+        self.assertCountEqual(
+            results,
+            [
+                Registration.Status.CONFIRMED,
+                Registration.Status.WAITLISTED,
+            ],
+        )
