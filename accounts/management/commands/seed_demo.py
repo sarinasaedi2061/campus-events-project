@@ -25,7 +25,7 @@ class Command(BaseCommand):
         admin.save()
 
         organizer, _ = User.objects.get_or_create(
-            username='organizer_demo',
+            username='organizer',
             defaults={'email': 'organizer@example.test', 'role': User.Role.ORGANIZER},
         )
         organizer.role = User.Role.ORGANIZER
