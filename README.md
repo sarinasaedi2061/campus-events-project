@@ -1,90 +1,86 @@
-# Campus Events
 
-سامانه مدیریت و ثبت‌نام رویدادهای دانشگاهی، پیاده‌سازی‌شده با Django، PostgreSQL و رابط فارسی RTL.
-
-## ویژگی‌ها
-- نقش‌های دقیق دانشجو، برگزارکننده و مدیر
-- جستجوی عنوان و فیلتر دسته‌بندی
-- ثبت‌نام تأییدشده و صف انتظار با ارتقای خودکار
-- مدیریت مالکیت رویدادها توسط برگزارکننده
-- حفظ تاریخچه رویدادهای لغو شده
-- رابط واکنش‌گرا با Bootstrap RTL
-- محدودیت‌های پایگاه‌داده و تست همزمانی PostgreSQL
-
-## فناوری‌ها
-- Python و Django 5.2
-- PostgreSQL
-- Bootstrap 5 RTL
-- GitHub Actions
-- Render و Neon PostgreSQL
-- WhiteNoise و Gunicorn
-
-## ساختار
-```text
-config/           تنظیمات و routing
-accounts/         کاربر سفارشی، احراز هویت و داشبوردها
-events/           مدل، فرم و مدیریت رویدادها
-registrations/    مدل و عملیات ثبت‌نام
-services/         منطق کسب‌وکار و تراکنش‌ها
-templates/        قالب‌های فارسی
-static/           CSS و فایل‌های استاتیک
-tests/            تست‌های اپ‌ها
-```
-
-## اجرای محلی
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-docker run -d --name campus-postgres \
-  -e POSTGRES_DB=campus_events \
-  -e POSTGRES_USER=campus \
-  -e POSTGRES_PASSWORD=campus \
-  -p 5432:5432 postgres:16-alpine
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_demo
-.venv/bin/python manage.py runserver
-```
-
-## متغیرهای محیطی
-| متغیر | توضیح |
-|---|---|
-| `DATABASE_URL` | نشانی PostgreSQL؛ برای Neon یا Render کامل است |
-| `DJANGO_SECRET_KEY` | کلید محرمانه Django |
-| `DJANGO_DEBUG` | `True` برای توسعه، `False` برای تولید |
-| `ALLOWED_HOSTS` | هاست‌های مجاز جداشده با کاما |
-| `CSRF_TRUSTED_ORIGINS` | مبدأهای HTTPS مجاز برای CSRF |
-| `SECURE_SSL_REDIRECT` | هدایت HTTPS در تولید |
-
-بدون `DATABASE_URL`، تنظیمات از `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` و `POSTGRES_PORT` استفاده می‌کند.
-
-## مهاجرت‌ها و تست
-```bash
-.venv/bin/python manage.py makemigrations
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py check
-.venv/bin/python manage.py makemigrations --check --dry-run
-.venv/bin/python manage.py test
-```
-
-تست همزمانی روی PostgreSQL نیاز به PostgreSQL دارد و نباید با SQLite تفسیر شود.
-
-## حساب‌های نمایشی
-نمونه‌داده فقط برای توسعه و استقرار آزمایشی است:
-
-| نقش | نام کاربری | رمز عبور |
-|---|---|---|
-| دانشجو | `student_demo` | `Campus!2026` |
-| برگزارکننده | `organizer_demo` | `Campus!2026` |
-| مدیر | `admin_demo` | `Campus!2026` |
-
-دستور ایجاد: `python manage.py seed_demo`
-
-## استقرار روی Render و Neon
-1. یک پایگاه Neon بسازید و `DATABASE_URL` را بگیرید.
-2. پروژه را به GitHub متصل کنید.
-3. در Render از گزینه Web Service و فایل `render.yaml` یا تنظیم دستی استفاده کنید.
-4. Build Command را `./build.sh` و Start Command را `gunicorn config.wsgi:application` قرار دهید.
-5. متغیرهای `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `ALLOWED_HOSTS` و `SECURE_SSL_REDIRECT=True` را تنظیم کنید.
-6. یک بار `python manage.py migrate` و در صورت نیاز `python manage.py seed_demo` اجرا کنید.
-
-استقرار واقعی یا اثبات آن اجرا نشده است؛ Deployment فقط آماده‌سازی شده است.
+سامانه مدیریت و ثبت‌نام رویدادهای دانشگاهی
+این پروژه یک سامانه تحت وب برای مشاهده، ایجاد و ثبت‌نام رویدادهای دانشگاهی است که با رابط فارسی و راست‌چین طراحی شده است.
+ویژگی‌ها
+نقش‌های دانشجو، برگزارکننده و مدیر
+جستجوی عنوان و فیلتر دسته‌بندی
+ثبت‌نام تأییدشده و صف انتظار با ارتقای خودکار
+مدیریت مالکیت رویدادها توسط برگزارکننده
+حفظ تاریخچه رویدادهای لغوشده
+رابط واکنش‌گرا با Bootstrap RTL
+محدودیت‌های پایگاه‌داده و تست هم‌زمانی PostgreSQL
+فناوری‌ها
+Python و Django 5.2
+PostgreSQL
+Bootstrap 5 RTL
+GitHub Actions
+Render و Neon PostgreSQL
+WhiteNoise و Gunicorn
+ابزار هوش مصنوعی
+در توسعه پروژه از GitHub Copilot به‌عنوان دستیار کدنویسی استفاده شده است. کدهای پیشنهادی بررسی و در صورت نیاز اصلاح شده‌اند.
+ساختار پروژه
+config/ — تنظیمات و مسیریابی پروژه
+accounts/ — مدیریت کاربران، احراز هویت و داشبوردها
+events/ — مدیریت رویدادها و منطق ثبت‌نام
+.github/ — تنظیمات GitHub Actions
+templates/ — قالب‌های صفحات
+static/ — فایل‌های CSS و استاتیک
+اجرای محلی
+ابتدا محیط مجازی را ایجاد و وابستگی‌ها را نصب کنید:
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+پس از راه‌اندازی PostgreSQL و تنظیم متغیرهای محیطی، دستورات زیر را اجرا کنید:
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py runserver
+متغیرهای محیطی
+متغیر
+توضیح
+DATABASE_URL
+نشانی اتصال به PostgreSQL
+DJANGO_SECRET_KEY
+کلید محرمانه Django
+DJANGO_DEBUG
+فعال یا غیرفعال‌کردن حالت توسعه
+ALLOWED_HOSTS
+هاست‌های مجاز
+CSRF_TRUSTED_ORIGINS
+مبدأهای مجاز برای CSRF
+SECURE_SSL_REDIRECT
+فعال‌سازی هدایت HTTPS
+در صورت تنظیم‌نشدن DATABASE_URL، تنظیمات پایگاه‌داده می‌توانند از متغیرهای POSTGRES_DB، POSTGRES_USER، POSTGRES_PASSWORD، POSTGRES_HOST و POSTGRES_PORT استفاده کنند.
+مقادیر محرمانه نباید در مخزن عمومی منتشر شوند.
+مهاجرت‌ها و تست‌ها
+برای بررسی پروژه و اجرای تست‌های خودکار:
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py check
+.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+.venv\Scripts\python.exe manage.py test
+تست هم‌زمانی ثبت‌نام باید روی PostgreSQL اجرا شود و اجرای آن با SQLite جایگزین نمی‌شود.
+تست‌ها در هر بار Push از طریق GitHub Actions اجرا می‌شوند.
+حساب‌های آزمایشی نسخه آنلاین
+نقش
+نام کاربری
+رمز عبور
+مدیر
+admin_demo
+Admin12345
+برگزارکننده
+organizer
+Organizer12345
+دانشجو
+ثبت‌نام از طریق سایت
+—
+استقرار روی Render و Neon
+پروژه روی Render مستقر شده و از PostgreSQL استفاده می‌کند.
+Build Command:
+./build.sh
+Start Command:
+gunicorn config.wsgi:application
+متغیرهای محیطی موردنیاز باید در تنظیمات سرویس Render تعریف شوند.
+لینک‌ها
+مخزن GitHub:
+https://github.com/sarinasaedi2061/campus-events-project
+نسخه آنلاین:
+https://campus-events-project.onrender.com
+GitHub Actions:
+https://github.com/sarinasaedi2061/campus-events-project/actions
